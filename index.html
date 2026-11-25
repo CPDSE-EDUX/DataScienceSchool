@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPDSE Data Science School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- CodeMirror 5 (code editor) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+
+<section class="hero hero-home">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1 id="site-title">CPDSE Data Science School</h1>
+      <p class="lede" id="tagline"></p>
+
+      <div class="hero-actions" id="hero-actions"></div>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search topics and lessons…" autocomplete="off">
+      </label>
+    </div>
+
+    <!-- Live code box -->
+    <div class="mini" id="mini">
+      <div class="mini-bar">
+        <div class="segmented" role="tablist" aria-label="Language">
+          <button class="seg" data-lang="r" aria-selected="true">R</button>
+          <button class="seg" data-lang="python" aria-selected="false">Python</button>
+        </div>
+        <span class="mini-hint">Edit the code and press Run</span>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="mini-run">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+          <span id="mini-run-label">Run</span>
+        </button>
+      </div>
+      <div class="editor-pane mini-code">
+        <textarea class="code" id="mini-code" spellcheck="false"></textarea>
+      </div>
+      <div class="mini-out" id="mini-out">
+        <canvas class="plot" id="mini-plot"></canvas>
+        <div class="mini-placeholder" id="mini-status">
+          <div class="blank" aria-hidden="true"></div>
+          <p id="mini-msg">Press <strong>Run</strong> to draw this plot.<small>R runs in your browser. The first run takes about 20 seconds.</small></p>
+        </div>
+        <pre class="console" id="mini-console"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap home-main">
+  <div class="topic-grid" id="grid"></div>
+  <p class="empty" id="empty">No topics match your search.</p>
+  <footer class="site-footer">Code runs entirely in your browser, powered by <a href="https://docs.r-wasm.org/webr/latest/" target="_blank" rel="noopener">webR</a> and <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a>. Your progress is saved in this browser only.</footer>
+</main>
+
+<script type="module" src="assets/home.js"></script>
+</body>
+</html>

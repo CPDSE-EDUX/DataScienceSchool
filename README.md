@@ -1,2 +1,88 @@
-# DataScienceSchool
-Data Science Tutorials
+# CPDSE Data Science School
+
+A W3Schools-style tutorial site: a homepage with a grid of topics, and tutorial pages with a lesson sidebar, Previous/Next buttons and a code box that runs in the browser. Every lesson can be done in **R** (using [webR](https://docs.r-wasm.org/webr/latest/)) or **Python** (using [Pyodide](https://pyodide.org/)), with a switch at the top of each lesson. It's all static files, so GitHub Pages can host it for free.
+
+## Files
+
+```
+index.html          homepage (topic grid)
+tutorial.html       every lesson page uses this one file
+assets/
+  content.js        ALL topics and lessons — this is the file you edit
+  style.css         colours and layout (CPDSE palette)
+  home.js           homepage: live code box, progress, topic cards
+  engines.js        runs R (webR) and Python (Pyodide), and the code editor
+  tutorial.js       sidebar, lesson page and R sandbox logic
+  common.js         shared top bar and language helpers
+  data/             CSV files the Python lessons read (mpg.csv, mtcars.csv)
+```
+
+## Put it online with GitHub Pages
+
+1. On github.com, click **New repository**, give it a name (for example `tutorials`), set it to **Public**, and click **Create repository**.
+2. Click **uploading an existing file**. Unzip the download and drag in **everything inside the folder**: `index.html`, `tutorial.html`, `README.md` and the whole `assets` folder (including `assets/data`). Click **Commit changes**.
+   Check that `assets` appears as a folder in the repository. If you only see the files inside it, the page won't find them.
+3. Go to **Settings → Pages**. Set **Source** to *Deploy from a branch*, choose **Branch:** `main` and **/ (root)**, then click **Save**.
+4. After a minute or two your site is live at `https://YOUR-USERNAME.github.io/tutorials/`.
+
+To update the site later, upload the changed files again in the same way.
+
+## Adding or changing lessons
+
+Open `assets/content.js` (you can edit it directly on GitHub with the pencil icon). The comment at the top of the file explains every field and has a complete example lesson to copy. The modules currently contain placeholder lessons that say *Content coming soon*; replace their `body` with your text. In short:
+
+- **R and Python:** the top-level fields of a lesson are the R version. The `python: { ... }` block inside a lesson holds the Python version; anything in it replaces the R field with the same name, and anything left out is shared. A lesson without a `python` block shows Python as "coming soon".
+- **New lesson:** copy an existing lesson block inside a topic, give it a new `id`, and change the text and code. It appears in the sidebar in the same order as in the file.
+- **New topic:** copy a whole topic block. A topic with `lessons: []` shows as *Coming soon* on the homepage.
+- **Sidebar sections:** put `{ heading: "Some heading" }` between lessons.
+- **Packages:** list the packages the lesson needs in `packages`, for example `["ggplot2"]` for R or `["pandas", "matplotlib"]` for Python.
+- **Python data:** put a CSV in `assets/data/` and add its name to `DATA_FILES` at the top of `assets/tutorial.js`. Lessons can then read it with `pd.read_csv("yourfile.csv")`.
+- A lesson without `sandbox` is a plain text page. A sandbox without `solution` hides the Solution tab.
+
+The address of a lesson is `tutorial.html?topic=TOPIC-ID&lesson=LESSON-ID&lang=r` (or `&lang=python`). The site remembers the reader's last language choice.
+
+## Homepage
+
+- **Live code box:** the snippets are in `tryIt` near the top of `assets/content.js`. R or Python only downloads when a visitor presses Run.
+- **Card images:** put a photo in `assets/images/` (a wide picture, about 800 × 450 pixels, works best) and set `image: "assets/images/your-photo.jpg"` on the topic in `content.js`. Leave `image: ""` for a plain colour block. A soft shade is added at the bottom so the title stays readable on any photo.
+- **Site name:** change `name` at the top of `content.js`.
+
+## Progress
+
+- Visitors tick tasks, click *Mark lesson as done*, or get every answer right in a module quiz. Progress and the last lesson visited are saved in their own browser, and the homepage shows *Continue where you left off* and a progress bar on each topic.
+- **My progress** (top right on every page) shows a progress code such as `5C0C-8HY7` and a link. Opening the link, or typing the code into *Restore from a code*, brings the progress back in any browser. Each group of 4 characters is one finished lesson.
+- Codes keep working when you add or reorder lessons. Only changing a lesson's `id` makes that lesson's part of old codes unknown.
+- Nothing is stored online: the code itself contains the progress, so after finishing more lessons a visitor needs a new code.
+
+## Quizzes
+
+Add a `quiz` list to any lesson (the example lesson at the top of `content.js` has one):
+
+```js
+quiz: [
+  { q: "What does the line inside a box show?",
+    options: ["The mean", "The median", "The maximum"],
+    answer: 1,                       // position of the right option, counting from 0
+    explain: "The line is the median." }
+]
+```
+
+- In a lesson with a code box, the quiz appears under it as a *Quick quiz*.
+- A lesson with only a quiz works as a module quiz, for example at the end of a module under a sidebar heading such as `{ heading: "Test yourself" }`. Getting every answer right marks it as done.
+- Put a `quiz` inside the `python` block for Python-specific questions.
+
+## Testing it on your own computer## Testing it on your own computer
+
+Double-clicking `index.html` won't work, because browsers block these pages when opened as files. In the folder, run:
+
+```
+python3 -m http.server
+```
+
+Then open http://localhost:8000.
+
+## Notes
+
+- The first lesson page you open in each language takes about 15–30 seconds while R or Python downloads. After that the browser caches it.
+- Python lessons show the value of the last line automatically, like a Jupyter notebook. Use `print()` to show other values.
+- Plots use `theme_minimal(base_size = 14)` by default to match the page. To change this, edit the `theme_set(...)` line in `assets/tutorial.js`.
