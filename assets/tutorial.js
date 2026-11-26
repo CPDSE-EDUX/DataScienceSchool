@@ -1,5 +1,5 @@
 import { SITE } from "./content.js";
-import { renderTopbar, lessonsOf, lessonUrl, lessonIn, getLang, setLang, LANGS, moduleNumber,
+import { renderTopbar, lessonsOf, lessonUrl, lessonIn, resolveLesson, getLang, setLang, LANGS, moduleNumber,
          isDone, setDone, getChecks, setChecks, setLastVisited } from "./common.js";
 import { startEngine, createEditor, drawImage } from "./engines.js";
 
@@ -9,16 +9,19 @@ const topic =
   SITE.topics.find(t => t.id === params.get("topic") && lessonsOf(t).length) ||
   SITE.topics.find(t => lessonsOf(t).length);
 const lessons = lessonsOf(topic);
-const idx = Math.max(0, lessons.findIndex(l => l.id === params.get("lesson")));
-const lesson = lessons[idx];
-
 const wantedLang = getLang();
-const lang = wantedLang === "python" && lesson.sandbox && !lesson.python ? "r" : wantedLang;
+const resolvedLesson = resolveLesson(topic, params.get("lesson"), wantedLang);
+const lesson = resolvedLesson || lessons[0];
+if (resolvedLesson && params.get("lesson") !== lesson.id) {
+  params.set("lesson", lesson.id);
+  history.replaceState(null, "", location.pathname + "?" + params + location.hash);
+}
+const lang = lesson.language || (wantedLang === "python" && lesson.sandbox && !lesson.python ? "r" : wantedLang);
 const L = lessonIn(lesson, lang);
 const langName = LANGS[lang];
 
-renderTopbar(topic.id, { menuButton: true, lang: wantedLang });
-setLastVisited(topic.id, lesson.id, wantedLang);
+renderTopbar(topic.id, { menuButton: true, lang: lesson.language || wantedLang });
+setLastVisited(topic.id, lesson.id, lesson.language || wantedLang);
 document.title = `${L.title} (${langName}) · ${SITE.name}`;
 
 // ---------- Sidebar ----------
@@ -39,6 +42,7 @@ function lessonLink(item, journey) {
 }
 for (const item of topic.lessons) {
   if (item.heading) side += `<h3>${item.heading}</h3>`;
+  else if (item.language) side += lessonLink(item, item.language);
   else if (item.python) side += lessonLink(item, "r") + lessonLink(item, "python");
   else side += lessonLink(item, item.sandbox ? "r" : "shared");
 }
@@ -54,13 +58,16 @@ document.getElementById("menu-btn").addEventListener("click", () =>
 document.getElementById("scrim").addEventListener("click", () => toggle(false));
 
 // ---------- Page content ----------
-const prev = lessons[idx - 1];
-const next = lessons[idx + 1];
+const journeyLang = lesson.language || wantedLang;
+const journeyLessons = lessons.filter(item => !item.language || item.language === journeyLang);
+const idx = journeyLessons.indexOf(lesson);
+const prev = journeyLessons[idx - 1];
+const next = journeyLessons[idx + 1];
 const pager = cls => `
   <nav class="pager ${cls}">
-    ${prev ? `<a href="${lessonUrl(topic, prev.id, wantedLang)}">❮ Previous</a>` : `<a href="index.html">❮ Home</a>`}
+    ${prev ? `<a href="${lessonUrl(topic, prev.id, journeyLang)}">❮ Previous</a>` : `<a href="index.html">❮ Home</a>`}
     ${cls === "bottom" ? `<button class="done-btn" id="done-btn"></button>` : ""}
-    ${next ? `<a href="${lessonUrl(topic, next.id, wantedLang)}">Next ❯</a>` : `<a href="index.html">All topics ❯</a>`}
+    ${next ? `<a href="${lessonUrl(topic, next.id, journeyLang)}">Next ❯</a>` : `<a href="index.html">All topics ❯</a>`}
   </nav>`;
 
 const langSwitch = `
@@ -166,10 +173,10 @@ document.getElementById("content").innerHTML = `
       <h1>${L.title}</h1>
       ${L.lede ? `<p class="lede">${L.lede}</p>` : ""}
     </div>
-    ${lesson.sandbox || lesson.python ? langSwitch : ""}
+    ${!lesson.language && (lesson.sandbox || lesson.python) ? langSwitch : ""}
   </div>
   ${pager("top")}
-  ${wantedLang === "python" && lesson.sandbox && !lesson.python ? `<p class="note">This lesson is only available in R so far.</p>` : ""}
+  ${!lesson.language && wantedLang === "python" && lesson.sandbox && !lesson.python ? `<p class="note">This lesson is only available in R so far.</p>` : ""}
   ${cardsHtml()}
   ${L.body ? `<div class="prose">${L.body}</div>` : ""}
   ${sandboxHtml()}

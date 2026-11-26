@@ -1,14 +1,22 @@
 # CPDSE Data Science School
 
-A W3Schools-style tutorial site: a homepage with a grid of topics, and tutorial pages with a lesson sidebar, Previous/Next buttons and a code box that runs in the browser. Every lesson can be done in **R** (using [webR](https://docs.r-wasm.org/webr/latest/)) or **Python** (using [Pyodide](https://pyodide.org/)), with a switch at the top of each lesson. It's all static files, so GitHub Pages can host it for free.
+A W3Schools-style tutorial site: a homepage with a grid of topics, and tutorial pages with a lesson sidebar, Previous/Next buttons and code boxes that run in the browser. Lessons can include **R** (using [webR](https://docs.r-wasm.org/webr/latest/)) or **Python** (using [Pyodide](https://pyodide.org/)) examples. It's all static files, so GitHub Pages can host it for free.
 
 ## Files
 
 ```
 index.html          homepage (topic grid)
 tutorial.html       every lesson page uses this one file
+content/
+  coding-workflows/
+    index.js        module details, lesson imports and sidebar order
+    clean-code.js   one file per lesson
+    ...
+  computer-literacy/
+  intro-to-coding/
+  data-visualization/
 assets/
-  content.js        ALL topics and lessons — this is the file you edit
+  content.js        site settings and module order
   style.css         colours and layout (CPDSE palette)
   home.js           homepage: live code box, progress, topic cards
   engines.js        runs R (webR) and Python (Pyodide), and the code editor
@@ -20,8 +28,8 @@ assets/
 ## Put it online with GitHub Pages
 
 1. On github.com, click **New repository**, give it a name (for example `tutorials`), set it to **Public**, and click **Create repository**.
-2. Click **uploading an existing file**. Unzip the download and drag in **everything inside the folder**: `index.html`, `tutorial.html`, `README.md` and the whole `assets` folder (including `assets/data`). Click **Commit changes**.
-   Check that `assets` appears as a folder in the repository. If you only see the files inside it, the page won't find them.
+2. Click **uploading an existing file**. Upload **everything inside the folder**, including `index.html`, `tutorial.html`, `README.md`, and the entire `assets` and `content` folders. Click **Commit changes**.
+   Check that both `assets` and `content` appear as folders in the repository. If you only see the files inside them, the page won't find them.
 3. Go to **Settings → Pages**. Set **Source** to *Deploy from a branch*, choose **Branch:** `main` and **/ (root)**, then click **Save**.
 4. After a minute or two your site is live at `https://YOUR-USERNAME.github.io/tutorials/`.
 
@@ -29,15 +37,15 @@ To update the site later, upload the changed files again in the same way.
 
 ## Adding or changing lessons
 
-Open `assets/content.js` (you can edit it directly on GitHub with the pencil icon). The comment at the top of the file explains every field and has a complete example lesson to copy. The modules currently contain placeholder lessons that say *Content coming soon*; replace their `body` with your text. In short:
+Each module has a folder in `content/`. Edit a lesson's own `.js` file there; the module's `index.js` holds its details, lesson imports and sidebar order. The comment at the top of `assets/content.js` explains the lesson fields and has a complete example. Placeholder lessons say *Content coming soon*; replace their `body` with your text.
 
 - **R and Python:** the top-level fields of a lesson are the R version. The `python: { ... }` block inside a lesson holds the Python version; anything in it replaces the R field with the same name, and anything left out is shared. Reading lessons without a `python` block appear on both journeys; a lesson with an R sandbox but no `python` block appears only on the R journey.
-- **Journey sidebar:** shared reading lessons appear once on both colored tracks. Lessons with a `python` block show separate R and Python links; completion is still shared by the two versions.
-- **New lesson:** copy an existing lesson block inside a topic, give it a new `id`, and change the text and code. It appears in the sidebar in the same order as in the file.
-- **New topic:** copy a whole topic block. A topic with `lessons: []` shows as *Coming soon* on the homepage.
-- **Sidebar sections:** put `{ heading: "Some heading" }` between lessons.
+- **Journey sidebar:** shared reading lessons appear once on both colored tracks. Lessons with a `python` block show separate R and Python links but share completion. For separate language-specific pages with independent completion, set `language: "r"` or `language: "python"` and put the page's content and sandbox in its top-level fields; these pages have no language toggle.
+- **New lesson:** copy a lesson file in the module's folder, give the lesson a new `id`, and change the text and code. Add an import for the new file to the module's `index.js`, then add its imported name to the `lessons` array where it should appear.
+- **New module:** create a folder with an `index.js`, using an existing module as a template. Import it in `assets/content.js` and add it to the `topics` array. A module with `lessons: []` shows as *Coming soon* on the homepage.
+- **Sidebar sections:** put `{ heading: "Some heading" }` between lessons in the module's `index.js`.
 - **Packages:** list the packages the lesson needs in `packages`, for example `["ggplot2"]` for R or `["pandas", "matplotlib"]` for Python.
-- **Python data:** put a CSV in `assets/data/` and add its name to `DATA_FILES` at the top of `assets/tutorial.js`. Lessons can then read it with `pd.read_csv("yourfile.csv")`.
+- **Python data:** put a CSV in `assets/data/` and add its name to `DATA_FILES` at the top of `assets/engines.js`. Lessons can then read it with `pd.read_csv("yourfile.csv")`.
 - A lesson without `sandbox` is a plain text page. A sandbox without `solution` hides the Solution tab.
 
 The address of a lesson is `tutorial.html?topic=TOPIC-ID&lesson=LESSON-ID&lang=r` (or `&lang=python`). The site remembers the reader's last language choice.
@@ -45,7 +53,7 @@ The address of a lesson is `tutorial.html?topic=TOPIC-ID&lesson=LESSON-ID&lang=r
 ## Homepage
 
 - **Live code box:** the snippets are in `tryIt` near the top of `assets/content.js`. R or Python only downloads when a visitor presses Run.
-- **Card images:** put a photo in `assets/images/` (a wide picture, about 800 × 450 pixels, works best) and set `image: "assets/images/your-photo.jpg"` on the topic in `content.js`. Leave `image: ""` for a plain colour block. A soft shade is added at the bottom so the title stays readable on any photo.
+- **Card images:** put a photo in `assets/images/` (a wide picture, about 800 × 450 pixels, works best) and set `image: "assets/images/your-photo.jpg"` in the module's `index.js`. Leave `image: ""` for a plain colour block. A soft shade is added at the bottom so the title stays readable on any photo.
 - **Site name:** change `name` at the top of `content.js`.
 
 ## Progress
@@ -53,6 +61,7 @@ The address of a lesson is `tutorial.html?topic=TOPIC-ID&lesson=LESSON-ID&lang=r
 - Visitors tick tasks, click *Mark lesson as done*, or get every answer right in a module quiz. Progress and the last lesson visited are saved in their own browser, and the homepage shows *Continue where you left off* and a progress bar on each topic.
 - **My progress** (top right on every page) shows a progress code such as `5C0C-8HY7` and a link. Opening the link, or typing the code into *Restore from a code*, brings the progress back in any browser. Each group of 4 characters is one finished lesson.
 - Codes keep working when you add or reorder lessons. Only changing a lesson's `id` makes that lesson's part of old codes unknown.
+- The tidyverse and Python data stack are separate lessons. Older completion records for their former shared lesson remain credited to the tidyverse; the old records did not identify a language.
 - Nothing is stored online: the code itself contains the progress, so after finishing more lessons a visitor needs a new code.
 
 ## Lesson text tools

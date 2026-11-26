@@ -3,7 +3,7 @@ import { SITE } from "./content.js";
 export const LANGS = { r: "R", python: "Python" };
 
 export const lessonsOf = topic => topic.lessons.filter(l => l.id);
-export const hasPython = topic => lessonsOf(topic).some(l => l.python);
+export const hasPython = topic => lessonsOf(topic).some(l => l.python || l.language === "python");
 export const hasCode = topic => lessonsOf(topic).some(l => l.sandbox || l.python);
 export const moduleNumber = topic => SITE.topics.indexOf(topic);
 
@@ -24,6 +24,14 @@ export function setLang(lang) {
 // A lesson as seen in one language: the "python" block overrides the R fields
 export function lessonIn(lesson, lang) {
   return lang === "python" && lesson.python ? { ...lesson, ...lesson.python } : lesson;
+}
+
+export function resolveLesson(topic, lessonId, lang) {
+  const lesson = lessonsOf(topic).find(l => l.id === lessonId);
+  if (lang !== "python" || !lesson?.pythonRedirect) return lesson;
+  const replacement = lessonsOf(topic).find(l => l.id === lesson.pythonRedirect);
+  if (!replacement) throw new Error(`Unknown Python lesson: ${lesson.pythonRedirect}`);
+  return replacement;
 }
 
 export function lessonUrl(topic, lessonId, lang) {
@@ -90,7 +98,7 @@ export function getLastVisited() {
   const last = readJSON(KEY_LAST, null);
   if (!last) return null;
   const topic = SITE.topics.find(t => t.id === last.topic);
-  const lesson = topic && lessonsOf(topic).find(l => l.id === last.lesson);
+  const lesson = topic && resolveLesson(topic, last.lesson, last.lang);
   return lesson ? { topic, lesson, lang: last.lang in LANGS ? last.lang : "r" } : null;
 }
 
