@@ -309,9 +309,8 @@ a.topic-card:hover .cover { transform: scale(1.04); }
 }
 .lesson-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .lesson-title { min-width: 0; flex: 1 1 420px; }
-.lang-switch { flex: none; }
 .lang-switch {
-  display: inline-flex; align-items: center; gap: 2px; padding: 4px; margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 2px; padding: 4px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: var(--shadow);
 }
@@ -451,8 +450,9 @@ a.topic-card:hover .cover { transform: scale(1.04); }
 /* ================= Playground ================= */
 .playground {
   background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: calc(var(--topbar-h) + 12px);
 }
+.code-language-bar { padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .bar-title { font-size: 13px; font-weight: 700; color: var(--ink); }
 .segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }

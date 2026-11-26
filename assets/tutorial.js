@@ -43,8 +43,7 @@ function lessonLink(item, journey) {
 for (const item of topic.lessons) {
   if (item.heading) side += `<h3>${item.heading}</h3>`;
   else if (item.language) side += lessonLink(item, item.language);
-  else if (item.python) side += lessonLink(item, "r") + lessonLink(item, "python");
-  else side += lessonLink(item, item.sandbox ? "r" : "shared");
+  else side += lessonLink(item, item.python || !item.sandbox ? "shared" : "r");
 }
 sidebar.innerHTML = side + "</div>";
 const activeLink = sidebar.querySelector("a.active");
@@ -106,7 +105,8 @@ function sandboxHtml() {
        </div>`
     : `<span class="bar-title">Try it yourself</span>`;
   return `
-  <section class="playground">
+  <section class="playground" id="playground">
+    ${!lesson.language ? `<div class="code-language-bar">${langSwitch}</div>` : ""}
     <div class="bar">
       ${tabs}
       <span class="r-status" id="rstatus"><span class="led"></span><span id="rstatus-text">Starting ${langName}…</span></span>
@@ -173,7 +173,6 @@ document.getElementById("content").innerHTML = `
       <h1>${L.title}</h1>
       ${L.lede ? `<p class="lede">${L.lede}</p>` : ""}
     </div>
-    ${!lesson.language && (lesson.sandbox || lesson.python) ? langSwitch : ""}
   </div>
   ${pager("top")}
   ${!lesson.language && wantedLang === "python" && lesson.sandbox && !lesson.python ? `<p class="note">This lesson is only available in R so far.</p>` : ""}
@@ -182,6 +181,10 @@ document.getElementById("content").innerHTML = `
   ${sandboxHtml()}
   ${quizHtml()}
   ${pager("bottom")}`;
+
+if (location.hash === "#playground") {
+  document.getElementById("playground")?.scrollIntoView();
+}
 
 // ---------- Progress: task checkboxes and "Mark as done" ----------
 const doneBtn = document.getElementById("done-btn");
@@ -263,7 +266,7 @@ document.querySelectorAll(".lang-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     if (btn.disabled || btn.dataset.lang === lang) return;
     setLang(btn.dataset.lang);
-    location.href = lessonUrl(topic, lesson.id, btn.dataset.lang);
+    location.href = lessonUrl(topic, lesson.id, btn.dataset.lang) + "#playground";
   });
 });
 
