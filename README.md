@@ -31,7 +31,8 @@ To update the site later, upload the changed files again in the same way.
 
 Open `assets/content.js` (you can edit it directly on GitHub with the pencil icon). The comment at the top of the file explains every field and has a complete example lesson to copy. The modules currently contain placeholder lessons that say *Content coming soon*; replace their `body` with your text. In short:
 
-- **R and Python:** the top-level fields of a lesson are the R version. The `python: { ... }` block inside a lesson holds the Python version; anything in it replaces the R field with the same name, and anything left out is shared. A lesson without a `python` block shows Python as "coming soon".
+- **R and Python:** the top-level fields of a lesson are the R version. The `python: { ... }` block inside a lesson holds the Python version; anything in it replaces the R field with the same name, and anything left out is shared. Reading lessons without a `python` block appear on both journeys; a lesson with an R sandbox but no `python` block appears only on the R journey.
+- **Journey sidebar:** shared reading lessons appear once on both colored tracks. Lessons with a `python` block show separate R and Python links; completion is still shared by the two versions.
 - **New lesson:** copy an existing lesson block inside a topic, give it a new `id`, and change the text and code. It appears in the sidebar in the same order as in the file.
 - **New topic:** copy a whole topic block. A topic with `lessons: []` shows as *Coming soon* on the homepage.
 - **Sidebar sections:** put `{ heading: "Some heading" }` between lessons.
@@ -53,6 +54,12 @@ The address of a lesson is `tutorial.html?topic=TOPIC-ID&lesson=LESSON-ID&lang=r
 - **My progress** (top right on every page) shows a progress code such as `5C0C-8HY7` and a link. Opening the link, or typing the code into *Restore from a code*, brings the progress back in any browser. Each group of 4 characters is one finished lesson.
 - Codes keep working when you add or reorder lessons. Only changing a lesson's `id` makes that lesson's part of old codes unknown.
 - Nothing is stored online: the code itself contains the progress, so after finishing more lessons a visitor needs a new code.
+
+## Lesson text tools
+
+- **Numbered steps:** in a lesson's `body`, write `<ol class="steps"><li>First step</li><li>Second step</li></ol>`. Each item gets a numbered circle, joined by a dashed line.
+- **Tables:** normal HTML tables (`<table>`, `<tr>`, `<th>`, `<td>`) are styled automatically.
+- **Full example:** the *Clean Code* lesson in Coding Workflows uses text, steps, a task, R and Python code and a quiz. Copy it as a template.
 
 ## Quizzes
 

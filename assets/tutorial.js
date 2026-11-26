@@ -13,7 +13,7 @@ const idx = Math.max(0, lessons.findIndex(l => l.id === params.get("lesson")));
 const lesson = lessons[idx];
 
 const wantedLang = getLang();
-const lang = wantedLang === "python" && !lesson.python ? "r" : wantedLang;   // fall back if no Python version
+const lang = wantedLang === "python" && lesson.sandbox && !lesson.python ? "r" : wantedLang;
 const L = lessonIn(lesson, lang);
 const langName = LANGS[lang];
 
@@ -24,14 +24,29 @@ document.title = `${L.title} (${langName}) · ${SITE.name}`;
 // ---------- Sidebar ----------
 const sidebar = document.getElementById("sidebar");
 let side = `<a class="back" href="index.html">← All topics</a>
-            <h3>Module ${moduleNumber(topic)} · ${topic.title}</h3><div class="lesson-list">`;
+            <h3>Module ${moduleNumber(topic)} · ${topic.title}</h3>
+            <div class="journey-legend" aria-label="Journey colors"><span class="legend-r">R</span><span class="legend-python">Python</span></div>
+            <div class="lesson-list">`;
+function lessonLink(item, journey) {
+  const shared = journey === "shared";
+  const targetLang = shared ? wantedLang : journey;
+  const active = item === lesson && (shared || journey === lang);
+  const label = shared ? "R and Python" : LANGS[journey];
+  return `<a href="${lessonUrl(topic, item.id, targetLang)}" data-lesson="${item.id}"${active ? ' class="active" aria-current="page"' : ""}>
+    <span class="journey-nodes ${journey}" aria-hidden="true"><i></i><i></i></span>
+    <span class="lesson-link-text"><span>${lessonIn(item, targetLang).title}</span><small>${label}</small></span>
+    <span class="tick"${isDone(topic.id, item.id) ? "" : " hidden"}>✓ Done</span></a>`;
+}
 for (const item of topic.lessons) {
-  if (item.heading) side += `</div><h3>${item.heading}</h3><div class="lesson-list">`;
-  else side += `<a href="${lessonUrl(topic, item.id, wantedLang)}" data-lesson="${item.id}"${item === lesson ? ' class="active"' : ""}>${lessonIn(item, wantedLang).title}<span class="tick"${isDone(topic.id, item.id) ? "" : " hidden"}>✓</span></a>`;
+  if (item.heading) side += `<h3>${item.heading}</h3>`;
+  else if (item.python) side += lessonLink(item, "r") + lessonLink(item, "python");
+  else side += lessonLink(item, item.sandbox ? "r" : "shared");
 }
 sidebar.innerHTML = side + "</div>";
 const activeLink = sidebar.querySelector("a.active");
-if (activeLink) sidebar.scrollTop = activeLink.offsetTop - sidebar.clientHeight / 2;
+if (activeLink) {
+  sidebar.scrollTop += activeLink.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - sidebar.clientHeight / 2;
+}
 
 const toggle = open => document.body.classList.toggle("sidebar-open", open);
 document.getElementById("menu-btn").addEventListener("click", () =>
@@ -167,8 +182,9 @@ function showDone(done) {
   doneBtn.classList.toggle("is-done", done);
   doneBtn.innerHTML = done ? "✓ Lesson done" : "Mark lesson as done";
   doneBtn.setAttribute("aria-pressed", done);
-  const tick = sidebar.querySelector(`a[data-lesson="${lesson.id}"] .tick`);
-  if (tick) tick.hidden = !done;
+  sidebar.querySelectorAll(`a[data-lesson="${lesson.id}"] .tick`).forEach(tick => {
+    tick.hidden = !done;
+  });
 }
 function markDone(done) { setDone(topic.id, lesson.id, done); showDone(done); }
 showDone(isDone(topic.id, lesson.id));
